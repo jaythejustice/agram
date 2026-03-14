@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <meta name="description" content="Aizengram - The ultimate secure, real-time messaging platform.">
+    <meta name="theme-color" content="#ffffff" id="theme-color-meta">
+    <title>Aizengram | Secure Chat</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="offline-banner" class="offline-banner" aria-live="assertive" style="display: none;">
+    <i class="fa-solid fa-wifi" aria-hidden="true"></i> You are currently offline. Showing cached data.
+</div>
+
+<main id="app-container" role="main">
+
+    <section id="auth-screen" class="screen auth-screen active" aria-labelledby="auth-title">
+        <div class="auth-box">
+            <h1 class="logo auth-logo" id="auth-title">Aizengram</h1>
+            <p class="auth-subtitle">Welcome to the Soul Society of Messaging</p>
+
+            <button type="button" id="google-login-btn" class="btn-google" aria-label="Sign in with Google">
+                <i class="fa-brands fa-google"></i> Continue with Google
+            </button>
+
+            <div class="auth-divider"><span>OR</span></div>
+
+            <form id="login-form" novalidate>
+                <div class="form-group">
+                    <label for="login-email" class="visually-hidden">Email</label>
+                    <input type="email" id="login-email" placeholder="Email address" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="login-password" class="visually-hidden">Password</label>
+                    <input type="password" id="login-password" placeholder="Password" required minlength="8" autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-primary" id="login-submit-btn">Log In</button>
+            </form>
+
+            <div class="auth-links">
+                <button type="button" class="btn-link" id="forgot-password-link">Forgot password?</button>
+                <p>Don't have an account? <button type="button" class="btn-link font-bold" id="toggle-signup-btn">Sign up</button></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="two-factor-screen" class="screen auth-screen" style="display: none;" aria-labelledby="tfa-title">
+        <div class="auth-box">
+            <h2 id="tfa-title">Two-Factor Authentication</h2>
+            <p class="auth-subtitle">Enter the 6-digit code from your authenticator app.</p>
+            <form id="tfa-form">
+                <div class="tfa-inputs">
+                    <input type="text" maxlength="1" class="tfa-digit" aria-label="Digit 1" required>
+                    <input type="text" maxlength="1" class="tfa-digit" aria-label="Digit 2" required>
+                    <input type="text" maxlength="1" class="tfa-digit" aria-label="Digit 3" required>
+                    <input type="text" maxlength="1" class="tfa-digit" aria-label="Digit 4" required>
+                    <input type="text" maxlength="1" class="tfa-digit" aria-label="Digit 5" required>
+                    <input type="text" maxlength="1" class="tfa-digit" aria-label="Digit 6" required>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top: 20px;">Verify</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="setup-overlay" class="screen auth-screen" style="display: none;" aria-labelledby="setup-title">
+        <div class="auth-box">
+            <h2 id="setup-title">Complete Your Profile</h2>
+            <p class="auth-subtitle">Set your identity to get started.</p>
+            <div class="profile-header-setup upload-ui">
+                <img src="https://via.placeholder.com/90" alt="Avatar preview" id="setup-avatar-preview" class="profile-avatar">
+                <button type="button" class="change-photo-btn" id="setup-photo-btn" aria-label="Upload Photo"><i class="fa-solid fa-camera"></i> Upload Photo</button>
+                <input type="file" id="setup-image-upload" accept="image/png, image/jpeg, image/webp" style="display: none;">
+            </div>
+            <form id="setup-form" novalidate>
+                <div class="form-group">
+                    <label for="setup-username" class="visually-hidden">Username</label>
+                    <input type="text" id="setup-username" placeholder="Choose a username..." required minlength="3" autocomplete="off">
+                </div>
+                <button type="submit" class="btn-primary" id="complete-setup-btn">Enter Aizengram</button>
+            </form>
+        </div>
+    </section>
+
+    <header id="main-header" style="display: none;" role="banner">
+        <h1 class="logo" aria-label="Aizengram Logo">Aizengram</h1>
+        <button type="button" id="header-settings-icon" class="icon-btn" aria-label="Open Settings" style="display:none;" aria-expanded="false">
+            <i class="fa-solid fa-gear" aria-hidden="true"></i>
+        </button>
+    </header>
+
+    <section id="chats-screen" class="screen main-app-screen" style="display: none;" role="tabpanel" aria-label="Chat List">
+        
+        <div id="chat-skeleton-loader" aria-hidden="true" style="display: none;">
+            <div class="skeleton-item"><div class="skeleton-avatar"></div><div class="skeleton-text-block"><div class="skeleton-line short"></div><div class="skeleton-line long"></div></div></div>
+            <div class="skeleton-item"><div class="skeleton-avatar"></div><div class="skeleton-text-block"><div class="skeleton-line short"></div><div class="skeleton-line long"></div></div></div>
+        </div>
+
+        <div id="chat-list-container" aria-live="polite">
+            </div>
+
+        <div id="empty-chat-state" class="empty-state" style="display: none;">
+            <i class="fa-regular fa-comments fa-3x" aria-hidden="true"></i>
+            <h3>No active chats</h3>
+            <p>Search for a user to start messaging.</p>
+        </div>
+    </section>
+
+    <section id="search-screen" class="screen main-app-screen" style="display: none;" role="tabpanel" aria-label="Search Users">
+        <div class="search-bar-container">
+            <label for="search-input" class="visually-hidden">Search users</label>
+            <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="search" id="search-input" class="search-bar" placeholder="Search by name or @username..." autocomplete="off">
+            </div>
+        </div>
+        <div id="search-results-container" aria-live="polite">
+            </div>
+    </section>
+
+    <section id="profile-screen" class="screen main-app-screen" style="display: none;" role="tabpanel" aria-label="User Profile">
+        <div class="profile-header">
+            <img src="https://via.placeholder.com/100" alt="Your Profile" class="profile-avatar-large" id="profile-avatar-display">
+            <h2 class="profile-display-name" id="display-name">Loading...</h2>
+            <p class="profile-handle" id="display-handle">@loading</p>
+        </div>
+        
+        <div class="edit-profile-section" style="margin-top: 20px; padding: 15px; border-top: 1px solid var(--border-color, #eee);">
+            <h3 style="margin-bottom: 15px;">Edit Your Profile</h3>
+            
+            <form id="edit-profile-form">
+                <div class="form-group">
+                    <label for="edit-display-name">Display Name</label>
+                    <input type="text" id="edit-display-name" placeholder="New Display Name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-photo-url">Profile Picture URL</label>
+                    <input type="url" id="edit-photo-url" placeholder="https://link-to-your-image.com/pic.jpg">
+                </div>
+
+                <button type="submit" class="btn-primary" style="margin-top: 10px;">
+                    Save Changes
+                </button>
+            </form>
+        </div>
+        </section>
+
+    <section id="active-chat-screen" class="screen dm-screen" style="display: none;" aria-label="Active Chat">
+        <header class="chat-header">
+            <button type="button" class="icon-btn back-to-chats-btn" aria-label="Back to messages"><i class="fa-solid fa-arrow-left"></i></button>
+            <img src="https://via.placeholder.com/40" class="avatar-small" id="active-chat-avatar" alt="User avatar">
+            <div class="chat-header-info">
+                <h2 id="active-chat-name" class="user-name">User Name</h2>
+                <span id="active-chat-status" class="user-subtext">Online</span>
+            </div>
+            <button type="button" class="icon-btn" aria-label="Chat settings"><i class="fa-solid fa-circle-info"></i></button>
+        </header>
+
+        <div class="chat-messages-area" id="message-history" aria-live="polite">
+            </div>
+
+        <div id="file-preview-zone" class="file-preview-zone" style="display: none;">
+            <div class="preview-item"><i class="fa-solid fa-image"></i> <span id="preview-filename">image.png</span> <button type="button" class="clear-preview-btn"><i class="fa-solid fa-xmark"></i></button></div>
+        </div>
+
+        <form class="chat-input-area" id="chat-form">
+            <button type="button" class="icon-btn attach-btn" id="attach-file-btn" aria-label="Attach file"><i class="fa-solid fa-paperclip"></i></button>
+            <input type="file" id="chat-file-input" style="display: none;">
+            <input type="text" id="chat-text-input" class="chat-input" placeholder="Message..." autocomplete="off" required>
+            <button type="submit" class="icon-btn send-btn" aria-label="Send message"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+    </section>
+
+    <aside id="settings-screen" class="slide-over-menu" aria-label="Settings" aria-hidden="true">
+        <header class="settings-header">
+            <button type="button" id="close-settings-btn" class="icon-btn" aria-label="Close Settings"><i class="fa-solid fa-arrow-left"></i></button>
+            <h2>Settings</h2>
+        </header>
+        <div class="settings-list" role="list">
+            <div class="settings-item" role="listitem">
+                <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                <div class="settings-text" id="dark-mode-label">Dark Theme</div>
+                <label class="toggle-switch" aria-labelledby="dark-mode-label">
+                    <input type="checkbox" id="dark-mode-toggle">
+                    <span class="slider" aria-hidden="true"></span>
+                </label>
+            </div>
+            
+            <button type="button" class="settings-item btn-clear" role="listitem"><i class="fa-solid fa-bell"></i><div class="settings-text">Notifications</div><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="settings-item btn-clear" role="listitem"><i class="fa-solid fa-lock"></i><div class="settings-text">Privacy</div><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="settings-item btn-clear" role="listitem"><i class="fa-solid fa-shield-halved"></i><div class="settings-text">Security</div><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="settings-item btn-clear" role="listitem"><i class="fa-solid fa-database"></i><div class="settings-text">Data & Storage</div><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="settings-item btn-clear danger-text" id="logout-btn" role="listitem"><i class="fa-solid fa-arrow-right-from-bracket"></i><div class="settings-text">Log Out</div></button>
+        </div>
+    </aside>
+
+    <nav id="bottom-nav" class="bottom-nav" style="display: none;" aria-label="Primary Navigation">
+        <button type="button" class="nav-item active" id="nav-chats" aria-label="Chats Tab" aria-selected="true"><i class="fa-solid fa-comment"></i><span class="badge" id="unread-badge" style="display:none;"></span></button>
+        <button type="button" class="nav-item" id="nav-search" aria-label="Search Tab" aria-selected="false"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button type="button" class="nav-item" id="nav-profile" aria-label="Profile Tab" aria-selected="false"><i class="fa-solid fa-user"></i></button>
+    </nav>
+
+    <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
